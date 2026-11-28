@@ -35,7 +35,7 @@ From `apps/player`, run:
 
 The second argument is optional. The default port is `38127`. The path must be absolute, must exist, and must not contain a newline or a single quote.
 
-The installer uses `podman compose` when it is available. Otherwise, it uses `docker compose`. If needed, it creates `secrets/backup_key` with file mode `600`. Keep this key with your encrypted backups.
+The installer uses `podman compose` when it is available. Otherwise, it uses `docker compose`. If needed, it creates `secrets/backup_key` with file mode `600`. Each run gives the container user (`10001`) ownership of the key, so the Server can read it. Keep this key with your encrypted backups.
 
 The installer pulls `ghcr.io/kinosail/kinosail-player:latest`. It checks the image signature against `publish.yml@refs/heads/main`. It pins the SHA-256 digest in `.env` and starts the Server. It waits for `kinosail healthcheck` to pass.
 

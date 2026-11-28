@@ -9,6 +9,7 @@ Type=simple
 User=kinosail
 Group=kinosail
 EnvironmentFile=/usr/lib/kinosail/kinosail.defaults
+EnvironmentFile=-/etc/kinosail/media.env
 EnvironmentFile=-/etc/kinosail/kinosail.env
 ExecStart=/usr/lib/kinosail/kinosail
 Restart=always

@@ -46,7 +46,8 @@ chmod 0644 "$work/$file"
 chmod 0755 "$work"
 printf 'Installing Kinosail...\n'
 if [ "$format" = deb ]; then
-  $sudo env DEBIAN_FRONTEND=noninteractive apt-get install -y "$work/$file"
+  $sudo env DEBIAN_FRONTEND=noninteractive apt-get install -y -o Dpkg::Options::=--force-confdef \
+    -o Dpkg::Options::=--force-confold "$work/$file" </dev/null
 elif command -v dnf >/dev/null 2>&1; then
   $sudo dnf install -y "$work/$file"
 elif command -v zypper >/dev/null 2>&1; then
