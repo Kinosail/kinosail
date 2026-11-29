@@ -25,7 +25,7 @@ python3 -I "$root/scripts/fetch-native-runtime.py" "linux-$arch" "$stage/runtime
 cp "$root/packaging/native-installation.json" "$stage/native-installation.json"
 cp "$root/LICENSE" "$root/THIRD_PARTY_NOTICES.md" "$stage/"
 mkdir "$stage/linux"
-cp "$root"/packaging/linux/{kinosail.service,kinosail.defaults,kinosail.env,postinstall.sh,preremove.sh,postremove.sh} "$stage/linux/"
+cp "$root"/packaging/linux/{kinosail.service,kinosail.defaults,kinosail.env,preinstall.sh,postinstall.sh,preremove.sh,postremove.sh} "$stage/linux/"
 for format in deb rpm; do
 	(cd "$stage" && KINOSAIL_ARCH="$arch" KINOSAIL_VERSION="${version#v}" SOURCE_DATE_EPOCH="${SOURCE_DATE_EPOCH:-0}" \
 		"$nfpm" package --config "$root/packaging/linux/nfpm.yaml" --packager "$format" --target "$stage/package.$format" >/dev/null)

@@ -65,6 +65,7 @@ contents:
     file_info:
       mode: 0644
 scripts:
+  preinstall: ./linux/preinstall.sh
   postinstall: ./linux/postinstall.sh
   preremove: ./linux/preremove.sh
   postremove: ./linux/postremove.sh

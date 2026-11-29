@@ -218,6 +218,10 @@ if ! COSIGN_REPOSITORY=ghcr.io/kinosail/kinosail-signatures cosign verify "${ver
     exit 1
   fi
 fi
+if ! "${compose[0]}" run --rm --network none --user 0:0 --cap-drop ALL --cap-add CHOWN --read-only --entrypoint chown \
+  --volume "$root/secrets/backup_key:/backup_key" "$digest" 10001:10001 /backup_key; then
+  echo "Kinosail could not give its container ownership of $root/secrets/backup_key" >&2
+fi
 if [[ -f kinosail.yaml ]]; then
   KINOSAIL_IMAGE="$digest" "${project[@]}" run --rm --no-deps kinosail config validate
 fi

@@ -82,6 +82,9 @@ func newSettingsStore(mediaRoot, dataDir, dlnaURL string, stateDB *database.Stor
 		if saved.Name == "" {
 			saved.Name = "Kinosail"
 		}
+		if len(defaultLibraries(mediaRoot)) == 0 && slices.Equal(saved.Libraries, []string{"."}) {
+			saved.Libraries = []string{}
+		}
 		store.value = saved
 	}
 	if (store.value.PublicSessionInactiveHours != 0 || store.value.PublicSessionAbsoluteHours != 0) && !validSessionTimeouts(store.value.PublicSessionInactiveHours, store.value.PublicSessionAbsoluteHours) {
