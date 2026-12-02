@@ -3,7 +3,7 @@
   "private": true,
   "packageManager": "pnpm@12.21.0",
   "devDependencies": {
-    "eslint": "10.15.0",
+    "eslint": "10.16.0",
     "eslint-plugin-import": "2.32.0",
     "globals": "17.14.0",
     "jscpd": "5.4.3",
