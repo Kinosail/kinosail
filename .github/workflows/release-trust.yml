@@ -41,7 +41,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-      - uses: sigstore/cosign-installer@756fe2d284c7292c4e9b62c8a28f1e5629c59532
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab
         with:
           cosign-release: 'v3.1.3'
       - id: channel
@@ -106,7 +106,7 @@ jobs:
           go-version-file: rekor-monitor/go.mod
           cache-dependency-path: rekor-monitor/go.sum
           cache-scope: rekor-monitor
-      - uses: sigstore/cosign-installer@756fe2d284c7292c4e9b62c8a28f1e5629c59532
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab
         with:
           cosign-release: 'v3.1.3'
       - name: Restore the last checked Rekor position
