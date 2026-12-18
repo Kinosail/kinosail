@@ -19,6 +19,6 @@ android {
 
 dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.13.0")
-    implementation("com.fasterxml.jackson.core:jackson-core:2.23.0")
+    implementation("com.fasterxml.jackson.core:jackson-core:2.23.1")
     testImplementation("junit:junit:4.13.2")
 }
