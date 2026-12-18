@@ -45,7 +45,7 @@ internal class ReadingJournal(context: Context, saved: SavedSession, viewer: Vie
             put("position", json(pending.position)); put("baseline", json(pending.baseline))
         }.toString()).commit()) { "Could not save reading position." }
     }
-    fun acknowledge(snapshot: PendingReading) = synchronized(lock) {
+    fun acknowledge(snapshot: PendingReading): Unit = synchronized(lock) {
         val latest = load(snapshot.position.total, includeAcknowledged = true) ?: return
         if (latest == snapshot) store(PendingReading(snapshot.position, snapshot.position))
         else if (latest.baseline == snapshot.baseline) store(latest.copy(baseline = snapshot.position))
