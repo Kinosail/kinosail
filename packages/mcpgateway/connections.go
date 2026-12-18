@@ -101,9 +101,11 @@ type mcpConnectionView struct {
 
 type ConnectionView = mcpConnectionView
 
+type mcpClientMetadataJSON oauthex.ClientRegistrationMetadata
+
 type mcpClientMetadataDocument struct {
 	ClientID string `json:"client_id"`
-	oauthex.ClientRegistrationMetadata
+	mcpClientMetadataJSON
 }
 
 type ConnectionConfig struct {
