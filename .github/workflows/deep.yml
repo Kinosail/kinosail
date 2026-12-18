@@ -301,7 +301,7 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y libarchive-tools
       - uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1
         with:
-          version: 12.21.0
+          version: 12.29.0
           install: false
           node-version-file: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
@@ -713,7 +713,7 @@ jobs:
           cache-dependency-path: "**/go.sum"
       - uses: pnpm/setup@731dfb6463bbd11c11fd0ee11fe00ed0e36d48a1
         with:
-          version: 12.21.0
+          version: 12.29.0
           install: false
           node-version-file: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
