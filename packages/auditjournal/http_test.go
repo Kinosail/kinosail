@@ -15,7 +15,6 @@ import (
 func trackerFixture(t *testing.T) (*HTTPTracker, *int) {
 	t.Helper()
 	marked := 0
-	// Stay inside the journal retention window, which is measured from the real clock.
 	now := time.Now().UTC().Truncate(time.Second)
 	journal := New(t.Context(), Config{DataDir: t.TempDir()})
 	tracker := NewHTTPTracker(journal, HTTPConfig{

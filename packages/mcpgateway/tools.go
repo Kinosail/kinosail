@@ -78,7 +78,6 @@ func mcpToolResult(structured any, outputs ...mcpAPIOutput) *mcp.CallToolResult 
 	for _, output := range outputs {
 		result.IsError = result.IsError || output.Status >= http.StatusBadRequest
 	}
-	// The SDK fills structured output only for successful results, so error results carry the API status here.
 	if encoded, err := json.Marshal(structured); result.IsError && err == nil {
 		result.StructuredContent = json.RawMessage(encoded)
 		result.Content = []mcp.Content{&mcp.TextContent{Text: string(encoded)}}
