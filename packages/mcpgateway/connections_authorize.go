@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/MikeO7/kinosail/packages/httpguard"
+	"github.com/modelcontextprotocol/go-sdk/oauthex"
 )
 
 func (connections *Connections) authorize(writer http.ResponseWriter, request *http.Request) {
@@ -150,7 +151,7 @@ func (connections *Connections) metadataClient(ctx context.Context, id string) (
 		return mcpOAuthClient{}, errors.New("client metadata unavailable")
 	}
 	var metadata mcpClientMetadataDocument
-	if httpguard.DecodeUniqueJSON(response.Body, 64<<10, &metadata) != nil || metadata.ClientID != id || validateMCPClientMetadata(&metadata.ClientRegistrationMetadata) != nil {
+	if httpguard.DecodeUniqueJSON(response.Body, 64<<10, &metadata) != nil || metadata.ClientID != id || validateMCPClientMetadata((*oauthex.ClientRegistrationMetadata)(&metadata.mcpClientMetadataJSON)) != nil {
 		return mcpOAuthClient{}, errors.New("invalid client metadata")
 	}
 	return mcpOAuthClient{ID: id, Name: metadata.ClientName, RedirectURIs: metadata.RedirectURIs, MetadataURL: id}, nil

@@ -2,6 +2,7 @@ package mcpgateway
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"net/http"
 	"net/url"
@@ -37,7 +38,7 @@ func (adapter *Gateway) manageAPI(ctx context.Context, _ *mcp.CallToolRequest, i
 		return nil, mcpAPIOutput{}, errors.New("GET management requests must not include a body")
 	}
 	output, err := adapter.callAPI(ctx, method, input.Path, input.Body, ManageAccess)
-	return mcpToolResult(output), output, err
+	return mcpToolResult(output, output), output, err
 }
 
 func (adapter *Gateway) searchMedia(ctx context.Context, _ *mcp.CallToolRequest, input mcpMediaInput) (*mcp.CallToolResult, mcpAPIOutput, error) {
@@ -46,7 +47,8 @@ func (adapter *Gateway) searchMedia(ctx context.Context, _ *mcp.CallToolRequest,
 		return nil, mcpAPIOutput{}, err
 	}
 	output, err := adapter.callAPI(ctx, http.MethodGet, path, nil, ReadAccess)
-	return mcpToolResult(output), limitMCPItems(output, limit), err
+	limited := limitMCPItems(output, limit)
+	return mcpToolResult(limited, output), limited, err
 }
 
 func (adapter *Gateway) recommendationContext(ctx context.Context, _ *mcp.CallToolRequest, input mcpMediaInput) (*mcp.CallToolResult, mcpRecommendationOutput, error) {
@@ -62,18 +64,24 @@ func (adapter *Gateway) recommendationContext(ctx context.Context, _ *mcp.CallTo
 		return nil, mcpRecommendationOutput{}, err
 	}
 	candidates, err := adapter.callAPI(ctx, http.MethodGet, path, nil, ReadAccess)
-	return mcpToolResult(history, candidates), mcpRecommendationOutput{limitMCPItems(history, limit), limitMCPItems(candidates, limit)}, err
+	recommendation := mcpRecommendationOutput{limitMCPItems(history, limit), limitMCPItems(candidates, limit)}
+	return mcpToolResult(recommendation, history, candidates), recommendation, err
 }
 
 func (adapter *Gateway) createPlaylist(ctx context.Context, _ *mcp.CallToolRequest, input mcpPlaylistInput) (*mcp.CallToolResult, mcpAPIOutput, error) {
 	output, err := adapter.callAPI(ctx, http.MethodPost, "/api/v1/playlists", input, WriteAccess)
-	return mcpToolResult(output), output, err
+	return mcpToolResult(output, output), output, err
 }
 
-func mcpToolResult(outputs ...mcpAPIOutput) *mcp.CallToolResult {
+func mcpToolResult(structured any, outputs ...mcpAPIOutput) *mcp.CallToolResult {
 	result := &mcp.CallToolResult{}
 	for _, output := range outputs {
 		result.IsError = result.IsError || output.Status >= http.StatusBadRequest
+	}
+	// The SDK fills structured output only for successful results, so error results carry the API status here.
+	if encoded, err := json.Marshal(structured); result.IsError && err == nil {
+		result.StructuredContent = json.RawMessage(encoded)
+		result.Content = []mcp.Content{&mcp.TextContent{Text: string(encoded)}}
 	}
 	return result
 }

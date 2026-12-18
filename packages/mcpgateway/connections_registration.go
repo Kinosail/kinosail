@@ -29,8 +29,9 @@ func (connections *Connections) registerClient(writer http.ResponseWriter, reque
 		return
 	}
 	request.Body = http.MaxBytesReader(writer, request.Body, 64<<10)
-	var metadata oauthex.ClientRegistrationMetadata
-	if httpguard.DecodeUniqueJSON(request.Body, 64<<10, &metadata) != nil || validateMCPClientMetadata(&metadata) != nil {
+	var decoded mcpClientMetadataJSON
+	metadata := (*oauthex.ClientRegistrationMetadata)(&decoded)
+	if httpguard.DecodeUniqueJSON(request.Body, 64<<10, &decoded) != nil || validateMCPClientMetadata(metadata) != nil {
 		oauthError(writer, "invalid_client_metadata", http.StatusBadRequest)
 		return
 	}
@@ -49,7 +50,7 @@ func (connections *Connections) registerClient(writer http.ResponseWriter, reque
 		return
 	}
 	writer.Header().Set("Cache-Control", "no-store")
-	writeJSON(writer, &oauthex.ClientRegistrationResponse{ClientRegistrationMetadata: metadata, ClientID: client.ID, ClientIDIssuedAt: time.Unix(client.CreatedAt, 0)}, http.StatusCreated)
+	writeJSON(writer, &oauthex.ClientRegistrationResponse{ClientRegistrationMetadata: *metadata, ClientID: client.ID, ClientIDIssuedAt: time.Unix(client.CreatedAt, 0)}, http.StatusCreated)
 }
 
 func validateMCPClientMetadata(metadata *oauthex.ClientRegistrationMetadata) error {

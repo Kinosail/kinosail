@@ -175,7 +175,7 @@ func (adapter *Gateway) server(request *http.Request) *mcp.Server {
 
 func (adapter *Gateway) readAPI(ctx context.Context, _ *mcp.CallToolRequest, input mcpReadAPIInput) (*mcp.CallToolResult, mcpAPIOutput, error) {
 	output, err := adapter.callAPI(ctx, http.MethodGet, input.Path, nil, ReadAccess)
-	return mcpToolResult(output), output, err
+	return mcpToolResult(output, output), output, err
 }
 
 func (adapter *Gateway) writeAPI(ctx context.Context, _ *mcp.CallToolRequest, input mcpWriteAPIInput) (*mcp.CallToolResult, mcpAPIOutput, error) {
@@ -184,7 +184,7 @@ func (adapter *Gateway) writeAPI(ctx context.Context, _ *mcp.CallToolRequest, in
 		return nil, mcpAPIOutput{}, err
 	}
 	output, err := adapter.callAPI(ctx, method, input.Path, input.Body, WriteAccess)
-	return mcpToolResult(output), output, err
+	return mcpToolResult(output, output), output, err
 }
 
 func mcpAPIMethod(value string, manage bool) (string, error) {

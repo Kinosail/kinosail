@@ -101,9 +101,12 @@ type mcpConnectionView struct {
 
 type ConnectionView = mcpConnectionView
 
+// mcpClientMetadataJSON drops the SDK's lenient UnmarshalJSON, so strict decoding still rejects unknown fields.
+type mcpClientMetadataJSON oauthex.ClientRegistrationMetadata
+
 type mcpClientMetadataDocument struct {
 	ClientID string `json:"client_id"`
-	oauthex.ClientRegistrationMetadata
+	mcpClientMetadataJSON
 }
 
 type ConnectionConfig struct {
