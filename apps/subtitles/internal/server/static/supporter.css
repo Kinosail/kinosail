@@ -19,7 +19,7 @@
 .owned-grant dl div{display:flex;justify-content:space-between;gap:1rem;padding:.55rem 0;border-top:1px solid var(--line);font-size:.76rem}
 .owned-grant dt{color:var(--muted)}
 .owned-grant dd{margin:0;text-align:right}
-.fleet-note{grid-column:2;margin:1rem 0 0;padding-left:1rem;border-left:3px solid #d6b96d}
+.fleet-note{grid-column:2;margin:1rem 0 0;padding-inline-start:1rem;border-inline-start:1px solid var(--supporter-gold-text)}
 .fleet-mark{display:grid!important;gap:.2rem;margin-top:1rem!important;padding:.7rem 0;border-block:1px solid #8b6a16;color:var(--supporter-gold-text)!important}
 .fleet-mark span{color:var(--muted)}
 .service-marks{display:flex!important;flex-wrap:wrap;gap:.35rem;margin-top:.9rem!important}
@@ -27,7 +27,7 @@
 .certificate-actions{display:flex;flex-wrap:wrap;gap:.55rem;margin-top:1rem}
 .certificate-actions a,.certificate-actions button{min-height:44px;margin:0;padding:.55rem .75rem;font-size:.7rem}
 .share-status{min-height:1.25rem;margin:.45rem 0 0!important;color:var(--muted);font-size:.7rem!important}
-.supporter-error{margin:0;padding:.9rem 1rem;border-left:3px solid var(--danger);background:color-mix(in srgb,var(--danger) 8%,transparent)}
+.supporter-error{margin:0;padding:.9rem 1rem;border:1px solid var(--danger);background:color-mix(in srgb,var(--danger) 8%,transparent)}
 .supporter-activation{display:grid;grid-template-columns:minmax(0,1fr) minmax(20rem,.75fr);align-items:start;gap:clamp(2rem,5vw,5rem);padding-bottom:2rem;border-bottom:1px solid var(--line)}
 .supporter-activation form{display:grid;gap:.8rem;margin:0}
 .supporter-activation label{display:grid;gap:.35rem;color:var(--muted);font-size:.76rem;font-weight:750}
