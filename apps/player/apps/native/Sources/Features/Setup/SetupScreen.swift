@@ -159,7 +159,7 @@ struct SetupScreen: View {
     }
 
     private var addressField: some View {
-        TextField("Server address", text: $address, prompt: Text("192.168.1.20 or https://media.example.com").foregroundStyle(KinoTheme.muted))
+        TextField("Server address", text: $address, prompt: Text("https://media.example.com").foregroundStyle(KinoTheme.muted))
             .textInputAutocapitalization(.never)
             .autocorrectionDisabled()
             #if os(iOS)

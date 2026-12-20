@@ -59,7 +59,7 @@ struct ServerCard: View {
             ServerMonogram(brand: brand)
             VStack(alignment: .leading, spacing: 4) {
                 Text(name).font(.headline).foregroundStyle(KinoTheme.text).lineLimit(2)
-                Text(detail).font(.subheadline).foregroundStyle(KinoTheme.muted).lineLimit(1)
+                Text(detail).font(.subheadline).foregroundStyle(KinoTheme.muted).fixedSize(horizontal: false, vertical: true)
                 if let badge {
                     Text(badge)
                         .font(.caption.weight(.semibold))
