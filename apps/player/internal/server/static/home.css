@@ -29,7 +29,7 @@
 }
 body .library-shell{padding:1.5rem clamp(1.25rem,4vw,4rem) 4rem}
 body.library-page .library-masthead:not(.browse-masthead){min-height:0;margin-bottom:1rem;padding:1.25rem 0 0}
-body.library-page .library-masthead:not(.browse-masthead) h2{font-size:clamp(2rem,2.5vw,2.5rem)}
+body.library-page .library-masthead:not(.browse-masthead) h2{font-size:clamp(min(2rem,14vw),2.5vw,2.5rem);overflow-wrap:anywhere}
 body.library-page .library-masthead:not(.browse-masthead) p{margin-top:.4rem}
 .library-shell>.browse-toolbar{margin:.5rem 0 1rem;padding:.5rem 0}
 .browse-toolbar select{padding-right:2.2rem}
@@ -197,7 +197,7 @@ body .app-header .brand-lockup h1{min-width:0;overflow:hidden;text-overflow:elli
 body .app-header .web-beta-badge{display:inline-flex;flex:none;align-items:center;padding:5px 6px;border:1px solid #758d3e;border-radius:4px;color:#c4ff47;font-size:10px;font-weight:800;line-height:1;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}
 :root[data-theme=light] body .app-header .web-beta-badge{border-color:color-mix(in srgb,var(--signal) 55%,var(--line));color:var(--signal)}
 @media(max-width:900px){
-  body .app-header .brand-lockup{position:static;width:auto;min-height:44px;max-width:min(calc(100vw - 14rem),24rem);overflow:visible;clip:auto;flex-wrap:wrap;justify-self:start;gap:.35rem}
+  body .app-header .brand-lockup{position:static;width:auto;height:auto;min-height:44px;max-width:min(calc(100vw - 14rem),24rem);overflow:visible;clip:auto;flex-wrap:wrap;justify-self:start;gap:.35rem}
   body .app-header .brand-icon{width:32px;height:32px;flex:none}
   body .app-header .brand-lockup h1{position:static;display:block;width:auto;height:auto;clip:auto;font-size:1rem;overflow:visible;text-overflow:clip;white-space:normal;overflow-wrap:break-word;line-height:1.15;flex:1 1 0;min-width:min-content}
 }

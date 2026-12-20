@@ -15,7 +15,7 @@ async function signInOwner(page: Page) {
   await openLogin(page);
   await page.getByLabel("Name").fill(process.env.KINOSAIL_E2E_OWNER_NAME ?? "Owner");
   await page.getByLabel("Password", { exact: true }).fill(process.env.KINOSAIL_E2E_OWNER_PASSWORD ?? "test-instance-password");
-  await page.getByLabel("6-digit code").fill(totp());
+  await page.getByLabel("Authentication or recovery code").fill(totp());
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
   await page.waitForURL((url) => url.pathname !== "/login");
   if (new URL(page.url()).pathname === "/account") await page.getByRole("link", { name: "Not now" }).click();

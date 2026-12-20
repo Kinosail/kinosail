@@ -219,3 +219,16 @@ test("enlarged phone text keeps the Server name and poster titles whole", async 
 		expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), route).toBeLessThanOrEqual(0);
 	}
 });
+
+test("Collections fits a narrow phone with enlarged text without covering the Server name", async ({ page }) => {
+	await page.setViewportSize({ width: 320, height: 640 });
+	await login(page);
+	await page.goto("/?view=collections");
+	await page.evaluate(() => document.documentElement.style.setProperty("font-size", "200%", "important"));
+	const header = page.locator(".app-header");
+	const brand = await header.locator(".brand-lockup h1").boundingBox();
+	const search = await header.getByRole("searchbox").boundingBox();
+	expect.soft(brand!.y + brand!.height).toBeLessThanOrEqual(search!.y);
+	await expect(page.getByRole("heading", { name: "Collections", exact: true }).first()).toBeVisible();
+	expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+});

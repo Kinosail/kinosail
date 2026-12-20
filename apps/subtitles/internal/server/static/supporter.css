@@ -1,7 +1,7 @@
 .supporter-page{--supporter-gold-text:#d6b96d;background:var(--bg)}
 :root[data-theme=light] .supporter-page{--supporter-gold-text:#6a5000}
 @media(prefers-color-scheme:light){:root:not([data-theme]) .supporter-page{--supporter-gold-text:#6a5000}}
-.supporter-shell{display:grid;gap:clamp(2.5rem,6vw,5rem);width:min(100% - 2rem,82rem);margin:auto;padding:2rem 0 max(6rem,calc(4rem + env(safe-area-inset-bottom)))}
+.supporter-shell{display:grid;grid-template-columns:minmax(0,1fr);overflow-wrap:anywhere;gap:clamp(2.5rem,6vw,5rem);width:min(100% - 2rem,82rem);margin:auto;padding:2rem 0 max(6rem,calc(4rem + env(safe-area-inset-bottom)))}
 .supporter-intro{max-width:64rem;padding-top:clamp(2rem,6vw,5rem)}
 .supporter-intro h1{max-width:18ch;margin:.35rem 0 1rem;font-size:clamp(2.7rem,6vw,5.4rem);font-weight:780;letter-spacing:-.065em;line-height:.94}
 .supporter-intro p,.supporter-family>header p,.supporter-activation p,.supporter-privacy p,.fleet-note{max-width:68ch;color:var(--muted)}

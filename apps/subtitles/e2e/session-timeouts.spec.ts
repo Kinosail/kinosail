@@ -22,7 +22,7 @@ test("Owner can understand and customize automatic sign-out", async ({ page }, t
 	await page.getByLabel("Name").fill("Owner");
 	const password = process.env.KINOSAIL_TEST_INSTANCE === "1" ? "test-instance-password" : "test-password";
 	await page.getByLabel("Password").fill(password);
-	await page.getByLabel("6-digit code").fill(totp());
+	await page.getByLabel("Authentication or recovery code").fill(totp());
 	await page.getByRole("button", { name: "Sign in", exact: true }).click();
 	if (await page.getByRole("link", { name: "Not now" }).isVisible()) await page.getByRole("link", { name: "Not now" }).click();
 
