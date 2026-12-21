@@ -111,7 +111,7 @@ func (m *Manager) Attach(ctx context.Context, handler http.Handler) {
 	m.ctx, m.handler = ctx, handler
 	m.retry = true
 	if m.state.Enabled {
-		m.err = m.startLocked()
+		m.err = m.startLocked(ctx)
 	}
 	go func() {
 		<-ctx.Done()
@@ -141,7 +141,7 @@ func (m *Manager) Enable(endpoint string) error {
 	next := state{Enabled: true, Endpoint: endpoint, PrivateKey: base64.StdEncoding.EncodeToString(key.Bytes())}
 	previous := m.state
 	m.state = next
-	if err = m.startLocked(); err != nil {
+	if err = m.startLocked(m.ctx); err != nil {
 		m.state = previous
 		return err
 	}
@@ -271,7 +271,7 @@ func (m *Manager) Status() Status {
 }
 
 func (m *Manager) save(value state) error {
-	data, err := json.Marshal(value)
+	data, err := json.Marshal(value) //nolint:gosec // G117: This private state file must persist the tunnel key.
 	if err != nil {
 		return err
 	}

@@ -52,7 +52,7 @@ func (h HTTP) Change(operation string, api bool) http.HandlerFunc {
 				return
 			}
 		}
-		profile, err := h.apply(operation, value, func() string { return h.OwnerID(r) }) //nolint:contextcheck
+		profile, err := h.apply(operation, value, func() string { return h.OwnerID(r) })
 		if err != nil {
 			h.Error(w, r, err.Error(), http.StatusBadRequest)
 			return

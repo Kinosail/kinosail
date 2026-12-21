@@ -97,3 +97,8 @@ func validDeviceAddress(address string) bool {
 	ip := net.ParseIP(address).To4()
 	return ip != nil && ip.String() == address && ip[0] == 10 && ip[1] == 92 && ip[2] == 0 && ip[3] >= 2 && ip[3] <= 254
 }
+
+func managementHost(host, origin string) bool {
+	u, _ := url.Parse(origin)
+	return host == u.Host || u.Port() == "" && host == u.Host+":443"
+}

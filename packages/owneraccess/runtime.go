@@ -38,11 +38,11 @@ type runtime struct {
 	cancel      context.CancelFunc
 }
 
-func (m *Manager) startLocked() error {
+func (m *Manager) startLocked(parent context.Context) error {
 	if m.runtime != nil || !validOrigin(m.config.Origin) {
 		return errors.New("private management HTTPS is not configured")
 	}
-	if m.ctx == nil || m.ctx.Err() != nil || m.handler == nil {
+	if parent == nil || parent.Err() != nil || m.handler == nil {
 		return errors.New("private management is unavailable")
 	}
 	u, _ := url.Parse(m.config.Origin)
@@ -54,7 +54,7 @@ func (m *Manager) startLocked() error {
 	if err != nil {
 		return errors.New("could not create private management network")
 	}
-	ctx, cancel := context.WithCancel(m.ctx)
+	ctx, cancel := context.WithCancel(parent)
 	r := &runtime{dev: device.NewDevice(tun, conn.NewDefaultBind(), device.NewLogger(device.LogLevelSilent, "")), connections: map[net.Conn]string{}, used: map[string]bool{}, cancel: cancel}
 	failed := true
 	defer func() {
@@ -144,11 +144,6 @@ func (m *Manager) guard(next http.Handler) http.Handler {
 	})
 }
 
-func managementHost(host, origin string) bool {
-	u, _ := url.Parse(origin)
-	return host == u.Host || u.Port() == "" && host == u.Host+":443"
-}
-
 func (m *Manager) authorizedPeer(address string) (Device, bool) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
@@ -213,7 +208,7 @@ func (m *Manager) retryStartup(ctx context.Context) {
 				if _, err := os.Lstat(filepath.Join(m.config.Directory, "owner-access.disabled")); !errors.Is(err, os.ErrNotExist) {
 					m.state, m.retry = state{}, false
 				} else {
-					m.err = m.startLocked()
+					m.err = m.startLocked(ctx)
 				}
 			}
 			m.mu.Unlock()
@@ -242,9 +237,11 @@ func (r *runtime) close() {
 	}
 	r.dev.Close()
 }
+
 func (r *runtime) add(p Device) error {
 	return r.dev.IpcSet(fmt.Sprintf("public_key=%s\npreshared_key=%s\nreplace_allowed_ips=true\nallowed_ip=%s/32\n", hex.EncodeToString(decodeKey(p.PublicKey)), hex.EncodeToString(decodeKey(p.PresharedKey)), p.Address))
 }
+
 func (r *runtime) remove(p Device) {
 	_ = r.dev.IpcSet("public_key=" + hex.EncodeToString(decodeKey(p.PublicKey)) + "\nremove=true\n")
 	r.mu.Lock()
@@ -259,6 +256,7 @@ func (r *runtime) remove(p Device) {
 		_ = c.Close()
 	}
 }
+
 func (r *runtime) nextAddress() string {
 	for i := 2; i < 255; i++ {
 		address := fmt.Sprintf("10.92.0.%d", i)
@@ -269,6 +267,7 @@ func (r *runtime) nextAddress() string {
 	}
 	return ""
 }
+
 func (r *runtime) track(c net.Conn, state http.ConnState) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
@@ -280,6 +279,8 @@ func (r *runtime) track(c net.Conn, state http.ConnState) {
 		}
 		host, _, _ := net.SplitHostPort(c.RemoteAddr().String())
 		r.connections[c] = host
+	case http.StateActive, http.StateIdle:
+		return
 	case http.StateClosed, http.StateHijacked:
 		delete(r.connections, c)
 	}

@@ -29,7 +29,7 @@ func Run(ctx context.Context, hostname string) error {
 	if !validHostname(hostname) {
 		return errors.New("public gateway hostname is invalid")
 	}
-	listener, err := net.Listen("tcp", ":8443")
+	listener, err := (&net.ListenConfig{}).Listen(ctx, "tcp", ":8443")
 	if err != nil {
 		return err
 	}
@@ -113,7 +113,7 @@ func validHostname(host string) bool {
 			return false
 		}
 		for _, c := range label {
-			if !(c >= 'a' && c <= 'z' || c >= '0' && c <= '9' || c == '-') {
+			if !strings.ContainsRune("abcdefghijklmnopqrstuvwxyz0123456789-", c) {
 				return false
 			}
 		}
@@ -143,6 +143,8 @@ func (l *connectionLimits) track(c net.Conn, state http.ConnState) {
 		}
 		l.connections[c] = host
 		l.sources[host]++
+	case http.StateActive, http.StateIdle:
+		return
 	case http.StateClosed, http.StateHijacked:
 		if host, ok := l.connections[c]; ok {
 			delete(l.connections, c)

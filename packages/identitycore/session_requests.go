@@ -130,7 +130,7 @@ func (sessions *RequestSessions) requestToken(request *http.Request) (string, bo
 		return "", false
 	}
 	token := sessions.token(request)
-	if sessions.Sessions != nil && sessions.Sessions.valid() {
+	if sessions.Sessions != nil && sessions.valid() {
 		sessions.config.Mutex.RLock()
 		value, found := (*sessions.config.Values)[SessionKey(token)]
 		sessions.config.Mutex.RUnlock()

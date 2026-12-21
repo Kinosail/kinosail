@@ -241,7 +241,9 @@ func TestRemoteAndShutdownFailuresCompleteLifecycle(t *testing.T) {
 	go func() { shutdownOnCancel(shutdownCtx, server); close(shutdownDone) }()
 	stop()
 	<-shutdownDone
-	<-serveDone
+	if err := <-serveDone; !errors.Is(err, http.ErrServerClosed) {
+		t.Fatalf("serve during shutdown: %v", err)
+	}
 }
 
 type closeFailureListener struct {

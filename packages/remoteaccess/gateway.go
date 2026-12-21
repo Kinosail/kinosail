@@ -14,12 +14,12 @@ import (
 )
 
 func (manager *Manager) serveGateway(ctx context.Context, handler http.Handler) error {
-	listener, err := privateListener(publicgateway.HTTPPath)
+	listener, err := privateListener(ctx, publicgateway.HTTPPath)
 	if err != nil {
 		return err
 	}
 	defer listener.Close()
-	certListener, err := privateListener(publicgateway.CertificatePath)
+	certListener, err := privateListener(ctx, publicgateway.CertificatePath)
 	if err != nil {
 		return err
 	}
@@ -52,14 +52,14 @@ func (manager *Manager) serveGateway(ctx context.Context, handler http.Handler) 
 	return err
 }
 
-func privateListener(path string) (net.Listener, error) {
+func privateListener(ctx context.Context, path string) (net.Listener, error) {
 	if filepath.Dir(path) != publicgateway.Directory {
 		return nil, errors.New("invalid public socket directory")
 	}
 	if err := os.MkdirAll(publicgateway.Directory, 0o700); err != nil {
 		return nil, err
 	}
-	if err := os.Chmod(publicgateway.Directory, 0o700); err != nil {
+	if err := os.Chmod(publicgateway.Directory, 0o700); err != nil { //nolint:gosec // G302: Only the owner may traverse the socket directory.
 		return nil, err
 	}
 	if info, err := os.Lstat(path); err == nil {
@@ -72,7 +72,7 @@ func privateListener(path string) (net.Listener, error) {
 	} else if !errors.Is(err, os.ErrNotExist) {
 		return nil, err
 	}
-	l, err := net.Listen("unix", path)
+	l, err := (&net.ListenConfig{}).Listen(ctx, "unix", path)
 	if err != nil {
 		return nil, err
 	}

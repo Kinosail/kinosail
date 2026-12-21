@@ -33,7 +33,7 @@ func NewProfilePrincipals(config ProfilePrincipalConfig) PrincipalRepository {
 	return newPrincipalAdapter(PrincipalAdapterConfig[identitycore.Profile]{
 		CurrentProfile: config.CurrentProfile, FindProfile: profiles.ByID, FederatedProfiles: profiles.FederatedProfiles,
 		AllowProfile: func(profile identitycore.Profile, request *http.Request, now time.Time) bool {
-			return (!(profile.Owner || config.MFARequired()) || profile.Secured()) && profile.Allowed(config.PublicRequest(request), now)
+			return (!profile.Owner && !config.MFARequired() || profile.Secured()) && profile.Allowed(config.PublicRequest(request), now)
 		},
 		RecentAuthentication: config.RecentlyAuthenticated, Profiles: profiles.List,
 		StateError: func() error {

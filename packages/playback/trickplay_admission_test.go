@@ -153,7 +153,7 @@ func concurrentTrickplayCodes(t *testing.T, handler http.Handler, path string, c
 
 func readTestFile(t *testing.T, path string) []byte {
 	t.Helper()
-	content, err := os.ReadFile(path) //nolint:gosec // Test reads its own temporary file.
+	content, err := os.ReadFile(path)
 	if err != nil && !errors.Is(err, os.ErrNotExist) {
 		t.Fatal(err)
 	}
