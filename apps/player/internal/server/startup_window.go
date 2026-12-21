@@ -133,6 +133,8 @@ func startupRenditionReady(root *os.Root, directory, key, playlist string, durat
 	return true
 }
 
+const startupWindowSeconds = 8
+
 func startupWindowSegments(manifest []byte, playableDuration float64, projection ...func([]byte) []byte) ([]string, bool) {
 	ordinary := len(projection) == 0 || projection[0] == nil
 	if ordinary {
@@ -161,7 +163,7 @@ func startupWindowSegments(manifest []byte, playableDuration float64, projection
 		segments = append(segments, name)
 		duration += segmentDuration
 		segmentDuration = 0
-		if duration >= 8 {
+		if duration >= startupWindowSeconds {
 			ready := !ordinary || playableDuration <= 0 || duration <= playableDuration || playback.PlaylistHas(manifest, "#EXT-X-ENDLIST")
 			return segments, ready
 		}
