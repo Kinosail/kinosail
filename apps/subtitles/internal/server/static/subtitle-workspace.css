@@ -68,7 +68,7 @@
 @media(max-width:900px){
   :root{scroll-padding-top:var(--subtitle-header-height,72px);scroll-padding-bottom:calc(var(--subtitle-dock-height,0px) + 1rem)}
   .subtitle-dashboard>.app-header{display:flex;flex-wrap:wrap;justify-content:space-between;min-height:72px;padding:min(1rem,16px) min(1.25rem,5vw);gap:min(.5rem,8px)}
-  .subtitle-dashboard .brand-lockup{flex:1;overflow:hidden}
+  .subtitle-dashboard .brand-lockup{flex:1 1 max-content;overflow:hidden}
   .subtitle-brand-name{display:-webkit-box;min-width:0;overflow:hidden;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:break-word}
   .subtitle-brand-name small,.subtitle-dashboard .supporter-long{display:none}
   .subtitle-dashboard .app-header nav{position:fixed;inset:auto 0 0;z-index:60;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,4rem),1fr));justify-content:stretch;gap:6px;width:100%;padding:6px 4px max(6px,env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--surface)}
@@ -84,7 +84,7 @@
 @media(forced-colors:active){.subtitle-dashboard .web-beta-badge{border-color:CanvasText;color:CanvasText}}
 @media(max-width:360px){
   .subtitle-dashboard .subtitle-brand-name{display:none}
-  .subtitle-dashboard .brand-lockup{gap:6px}
+  .subtitle-dashboard .brand-lockup{flex-basis:0;gap:6px}
   .subtitle-dashboard .subtitle-header-settings{gap:0}
   .subtitle-dashboard .subtitle-header-settings .header-link{padding-inline:4px}
 }
@@ -157,7 +157,7 @@
   :root:not([data-theme=light]) body.subtitle-dashboard:not(.settings-page):not(.auth){background:var(--bg)}
 }
 .subtitle-file-list,.subtitle-overview{container-type:inline-size}
-@container (max-width:17rem){.subtitle-file>summary{grid-template-columns:minmax(0,1fr) 1rem}.subtitle-file-status{grid-column:1;grid-row:2}.subtitle-file-expand{grid-column:2;grid-row:1/3}}
+@container (max-width:30rem){.subtitle-file-columns{display:none}.subtitle-file>summary{grid-template-columns:minmax(0,1fr) 1rem}.subtitle-file-status{grid-column:1;grid-row:2}.subtitle-file-expand{grid-column:2;grid-row:1/3}}
 @media(min-height:601px){@container (max-width:36rem){.subtitle-overview>*{grid-column:1/-1}}}
 .settings-flow #language{container-type:inline-size}
 @container (max-width:17rem){.settings-flow .subtitle-language-add,.subtitle-language-list li{grid-template-columns:minmax(0,1fr)}}
