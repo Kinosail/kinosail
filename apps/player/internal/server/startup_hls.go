@@ -101,9 +101,10 @@ func (manager *hlsManager) waitStartupWindow(ctx context.Context, item library.I
 			return "adopted"
 		}
 		if manager.startupWindowReady(item, recipe) {
-			return "ready"
-		}
-		if err := manager.fillStartupWindow(ctx, item, recipe); err != nil {
+			if !manager.finishingIndexedStartup(item, recipe, preparation) {
+				return "ready"
+			}
+		} else if err := manager.fillStartupWindow(ctx, item, recipe); err != nil {
 			return "unavailable"
 		}
 		if time.Since(lastSizeCheck) >= 250*time.Millisecond {
@@ -118,6 +119,17 @@ func (manager *hlsManager) waitStartupWindow(ctx context.Context, item library.I
 		case <-ticker.C:
 		}
 	}
+}
+
+func (manager *hlsManager) finishingIndexedStartup(item library.Item, recipe hlsRecipe, preparation *startupEncoding) bool {
+	timeline := preparation.timeline
+	if timeline == nil || len(timeline.Keys) == 0 || timeline.point(len(timeline.Keys)-1)-timeline.point(0) >= startupWindowSeconds {
+		return false
+	}
+	manager.mu.Lock()
+	defer manager.mu.Unlock()
+	job := manager.jobs[hlsRecipeKey(item.ID, recipe)]
+	return job != nil && job.preparation == preparation
 }
 
 func (manager *hlsManager) fillStartupWindow(ctx context.Context, item library.Item, recipe hlsRecipe) error {

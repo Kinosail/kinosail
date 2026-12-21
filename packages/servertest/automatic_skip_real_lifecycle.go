@@ -34,9 +34,21 @@ func finalizedRealHLSCache(cache string) error {
 		if entry.IsDir() || entry.Name() != "index.m3u8" || !playback.QualityDirectory(filepath.Base(filepath.Dir(path))) {
 			return nil
 		}
-		if !playback.FinalizedVariant(filepath.Dir(path)) {
+		if _, ok := completeRealHLSVariant(path); !ok {
 			return errors.Join(os.ErrNotExist, errors.New("variant is still encoding"))
 		}
 		return nil
 	})
+}
+
+func completeRealHLSVariant(index string) ([]byte, bool) {
+	directory := filepath.Dir(index)
+	if playback.FinalizedVariant(directory) {
+		playlist, err := playback.ReadHLSPlaylist(index)
+		return playlist, err == nil
+	}
+	projection := filepath.Join(filepath.Dir(directory), ".projection-"+filepath.Base(directory)+".m3u8")
+	playlist, err := playback.ReadHLSPlaylist(projection)
+	return playlist, err == nil && playback.PlaylistHas(playlist, "#EXT-X-PLAYLIST-TYPE:VOD") &&
+		playback.PlaylistHas(playlist, "#EXT-X-ENDLIST") && playback.FinalizedVariantFiles(directory, playlist)
 }

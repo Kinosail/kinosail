@@ -168,14 +168,14 @@ final class PlaybackEngine {
         presentation.closedPictureInPicture = { [weak self] in self?.stop() }
     }
 
-    func play(_ item: MediaItem, client: ServerClient, store: ProgressSyncStore) async throws {
+    func play(_ item: MediaItem, client: ServerClient, store: ProgressSyncStore, after episode: UUID? = nil) async throws {
         guard [.video, .music, .audiobook].contains(item.kind) else { throw ClientError.invalidInput("This title does not contain playable audio or video.") }
         try Task.checkCancellation()
         let scope = try await client.profileScope()
         try Task.checkCancellation()
+        if let episode, episode != generation || !completed { throw CancellationError() }
         stop(clearQueue: item.kind != .music)
-        let attempt = generation, started = ContinuousClock.now
-        let installation = beginInstallation()
+        let attempt = generation, started = ContinuousClock.now, installation = beginInstallation()
         devicePreferencesScope = scope
         self.client = client; self.store = store; currentItem = item; loading = true; wantsPlayback = true
         defer { if generation == attempt, self.installation == installation { loading = false } }

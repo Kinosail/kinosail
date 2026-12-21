@@ -136,3 +136,22 @@ test("cleanup preview without a valid form shows the Subtitles error page and ch
   }
   expect(await snapshot()).toEqual(before);
 });
+
+test("enlarged text leaves room to use the narrow phone workspace", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await login(page);
+  for (const route of ["/", "/supporter", "/settings/backups"]) {
+    await page.goto(route);
+    await page.evaluate(() => document.documentElement.style.setProperty("font-size", "200%", "important"));
+    expect.soft(await page.evaluate(() => document.documentElement.scrollWidth), route).toBe(320);
+    const header = await page.locator(".app-header").boundingBox();
+    const dock = await page.locator("[data-subtitle-dock]").boundingBox();
+    expect.soft(dock!.y - header!.height, route).toBeGreaterThanOrEqual(320);
+    if (route === "/") {
+      const system = page.locator(".subtitle-system > summary");
+      await system.click();
+      await expect(page.locator(".subtitle-system-body")).toBeVisible();
+      expect.soft(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+    }
+  }
+});

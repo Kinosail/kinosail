@@ -9,6 +9,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/MikeO7/kinosail/packages/identitycore"
 )
@@ -20,11 +21,11 @@ func TestGatewayForwardsOnlyToPublicSocketAndStripsProxyCredentials(t *testing.T
 	}
 	t.Cleanup(func() { _ = os.RemoveAll(dir) })
 	path := filepath.Join(dir, "http.sock")
-	listener, err := net.Listen("unix", path)
+	listener, err := (&net.ListenConfig{}).Listen(t.Context(), "unix", path)
 	if err != nil {
 		t.Fatal(err)
 	}
-	backend := &http.Server{Handler: TLSMetadata(identitycore.Remote(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+	backend := &http.Server{ReadHeaderTimeout: time.Second, Handler: TLSMetadata(identitycore.Remote(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if !identitycore.RemoteRequest(r) || r.TLS == nil || r.Header.Get("X-Kinosail-Proxy-Token") != "" || r.Header.Get("X-Forwarded-For") != "" || r.RemoteAddr != "198.51.100.10:5000" || r.Header.Get("Authorization") != "Bearer viewer" {
 			t.Error("gateway boundary lost")
 		}

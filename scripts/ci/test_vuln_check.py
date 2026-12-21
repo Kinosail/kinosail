@@ -49,7 +49,7 @@ class VulnerabilityGateTests(unittest.TestCase):
             with self.subTest(output=output), self.assertRaises(ValueError):
                 vuln_check.blocking(output, [EXCEPTION], TODAY)
 
-    def test_invalid_exception_files_fail_and_the_recorded_file_holds_one_dated_entry(self):
+    def test_invalid_exception_files_fail_and_no_exceptions_are_active(self):
         invalid = ({}, [{}], [EXCEPTION | {"id": "CVE-2026-1"}], [EXCEPTION | {"expires": "soon"}], [EXCEPTION | {"fixed": "0.5.2"}],
                    [EXCEPTION | {"module": ""}], [EXCEPTION | {"reason": "short"}], [EXCEPTION | {"extra": 1}],
                    [{key: value for key, value in EXCEPTION.items() if key != "expires"}], [EXCEPTION, EXCEPTION])
@@ -64,10 +64,7 @@ class VulnerabilityGateTests(unittest.TestCase):
                 vuln_check.load_exceptions(path)
             path.write_text("[]")
             self.assertEqual(vuln_check.load_exceptions(path), [])
-        recorded = vuln_check.load_exceptions()
-        self.assertEqual([(entry["id"], entry["module"], entry["fixed"]) for entry in recorded],
-                         [("GO-2026-6909", "github.com/crewjam/saml", "v0.5.2")])
-        self.assertLessEqual(datetime.date.fromisoformat(recorded[0]["expires"]), datetime.date(2026, 12, 9))
+        self.assertEqual(vuln_check.load_exceptions(), [])
 
     def test_the_command_pins_the_tool_and_scans_one_validated_module(self):
         self.assertEqual(vuln_check.command("apps/player", "golang.org/x/vuln/cmd/govulncheck@v1.10.0"),

@@ -14,7 +14,7 @@ test(`${account} login preserves initialized native form evidence before Firefox
     else if (path === "/login" && request.method === "GET") {
       gets++;
       response.writeHead(200, {"Content-Type": "text/html"});
-      response.end('<!doctype html><head><script defer src="/theme.js"></script></head><body><form method="post"><label>Name<input name="name"></label><label>Password<input type="password" name="password"></label><label>6-digit code<input name="code"></label><button>Sign in</button></form></body>');
+      response.end('<!doctype html><head><script defer src="/theme.js"></script></head><body><form method="post"><label>Name<input name="name"></label><label>Password<input type="password" name="password"></label><label>Authentication or recovery code<input name="code"></label><button>Sign in</button></form></body>');
     } else if (path === "/login" && request.method === "POST") {
       posts++;
       response.writeHead(200, {"Content-Type": "text/html"});

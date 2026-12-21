@@ -6,6 +6,7 @@ import (
 	"bufio"
 	"bytes"
 	"context"
+	"errors"
 	"io"
 	"net"
 	"net/http"
@@ -63,7 +64,10 @@ func TestStdioTransportUsesOwnerAndSharedTools(t *testing.T) {
 	cancel()
 	_ = session.Close()
 	select {
-	case <-done:
+	case err := <-done:
+		if err != nil && !errors.Is(err, net.ErrClosed) && !errors.Is(err, context.Canceled) {
+			t.Fatal(err)
+		}
 	case <-time.After(3 * time.Second):
 		t.Fatal("STDIO bridge did not stop")
 	}

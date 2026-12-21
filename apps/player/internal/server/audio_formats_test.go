@@ -76,7 +76,8 @@ func TestAudioHLSRejectsInvalidRecipesBeforeEncoding(t *testing.T) {
 	marker := filepath.Join(tools, "encoded")
 	writeExecutable(t, ffmpeg, "#!/bin/sh\ntouch '"+marker+"'\n")
 	handler, id := formatTestItem(t, server.Config{Lifecycle: t.Context(), MediaDir: media, CacheDir: cache, FFmpeg: ffmpeg, FFprobe: ffprobe})
-	apiCall(t, handler, "", http.MethodGet, "/api/v1/items/"+id+"/playback", nil)
+	assertAPIBody(t, apiCall(t, handler, "", http.MethodGet, "/api/v1/items/"+id+"/playback", nil), http.StatusOK)
+	awaitProbeCache(t, cache, 1)
 	before, err := os.ReadDir(cache)
 	if err != nil {
 		t.Fatal(err)

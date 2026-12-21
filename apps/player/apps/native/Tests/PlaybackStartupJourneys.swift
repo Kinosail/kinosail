@@ -76,6 +76,43 @@ struct PlaybackStartupJourneys {
         #expect(fixture.count("/api/v1/items/other/playback-preferences") == 1)
         await fixture.client.close(purgeCache: true)
     }
+    enum NextAction: CaseIterable { case close, replace, replay, continueWatching }
+    @Test(arguments: NextAction.allCases)
+    func lateNextEpisodeRespectsViewerAction(_ action: NextAction) async throws {
+        let fixture = try await PlaybackStartupFixture()
+        fixture.serverProgress = [:]; fixture.holdMedia = true
+        defer { fixture.releaseMedia(); fixture.close() }
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let engine = PlaybackEngine()
+        PlaybackEngine.viewerActed()
+        defer { engine.stop(); PlaybackEngine.viewerActed() }
+        engine.client = fixture.client
+        engine.store = try await ProgressSyncStore(scope: fixture.client.profileScope(), directory: folder)
+        engine.currentItem = try fixture.item("movie")
+        let raw = #"{"media":{"duration":60},"plan":{"allowed":true,"mode":"direct","reason":"direct-preferred"},"duration":60,"directAllowed":true,"direct":"/media/movie","directType":"video/mp4","next":"next"}"#
+        engine.source = try PlaybackSource(StrictJSON.decode(Data(raw.utf8)), itemID: "movie", server: fixture.server)
+        let advance = Task { await engine.finishIntoNextEpisode() }
+        try await wait { fixture.heldMediaCount == 1 }
+        switch action {
+        case .close: engine.stop()
+        case .replace: engine.stop(); engine.currentItem = try fixture.item("other")
+        case .replay: engine.completed = false
+        case .continueWatching: break
+        }
+        let generation = engine.generation, selected = engine.currentItem?.id
+        fixture.releaseMedia()
+        await advance.value
+        if action == .continueWatching {
+            #expect(engine.currentItem?.id == "next")
+            #expect(fixture.count("/api/v1/items/next/playback") == 1)
+        } else {
+            #expect(engine.generation == generation)
+            #expect(engine.currentItem?.id == selected)
+            #expect(fixture.count("/api/v1/items/next/playback") == 0)
+        }
+        await fixture.client.close(purgeCache: true)
+    }
     @Test func cancelledStartPreservesActivePlaybackWithoutRequests() async throws {
         let fixture = try await PlaybackStartupFixture()
         defer { fixture.close() }

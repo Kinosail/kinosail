@@ -99,9 +99,11 @@ func TestBrowserQuickConnectRejectsBadRequestsBeforeSideEffects(t *testing.T) {
 		"unknown content type": func(r *http.Request) { r.Header.Set("Content-Type", "application/json") },
 		"body":                 func(r *http.Request) { r.Body = io.NopCloser(strings.NewReader(`{"secret":"chosen"}`)) },
 		"oversized body":       func(r *http.Request) { r.Body = io.NopCloser(strings.NewReader(strings.Repeat("x", 2048))) },
-		"duplicate cookie":     func(r *http.Request) { r.AddCookie(&http.Cookie{Name: browserCookieName, Value: "other"}) },
-		"oversized cookie":     func(r *http.Request) { r.Header.Set("Cookie", browserCookieName+"="+strings.Repeat("x", 129)) },
-		"empty cookie":         func(r *http.Request) { r.Header.Set("Cookie", browserCookieName+"=") },
+		"duplicate cookie": func(r *http.Request) {
+			r.AddCookie(&http.Cookie{Name: browserCookieName, Value: "other", Secure: true, HttpOnly: true, SameSite: http.SameSiteStrictMode})
+		},
+		"oversized cookie": func(r *http.Request) { r.Header.Set("Cookie", browserCookieName+"="+strings.Repeat("x", 129)) },
+		"empty cookie":     func(r *http.Request) { r.Header.Set("Cookie", browserCookieName+"=") },
 	}
 	for name, change := range cases {
 		t.Run(name, func(t *testing.T) {

@@ -58,7 +58,7 @@ remove_state_volumes() {
 
 cleanup() {
   remove_browser_fixture_trust
-  exec 9>&- 2>/dev/null || true
+  exec 9>&-
   if ((${#mcp_jobs[@]})); then
     kill "${mcp_jobs[@]}" >/dev/null 2>&1 || true
     wait "${mcp_jobs[@]}" >/dev/null 2>&1 || true
@@ -231,7 +231,7 @@ expect_status 303 --cookie "$media_dir/cookies" --header "Origin: $url" --header
 mkfifo "$mcp_dir/input"
 exec 9<>"$mcp_dir/input"
 # shellcheck disable=SC2016 # Expansion belongs to the container shell.
-"$engine" exec --interactive "$container" sh -c 'exec 3<&0; for index in $(seq 1 12); do kinosail mcp-stdio <&3 & done; wait' <"$mcp_dir/input" >/dev/null 2>"$mcp_dir/relay.log" &
+"$engine" exec --interactive "$container" sh -c 'exec 3<&0; for index in $(seq 1 12); do kinosail mcp-stdio <&3 & done; wait' <"$mcp_dir/input" 9>&- >/dev/null 2>"$mcp_dir/relay.log" &
 mcp_jobs+=("$!")
 mcp_relays=0
 mcp_deadline=$((SECONDS + 60))

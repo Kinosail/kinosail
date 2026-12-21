@@ -32,7 +32,7 @@ async function signInOwner(page: import("@playwright/test").Page) {
   await expect(page.getByRole("button", {name: "Sign in", exact: true})).toBeEnabled();
   await page.getByLabel("Name").fill("Owner");
   await page.getByLabel("Password", { exact: true }).fill("test-instance-password");
-  await page.getByLabel("6-digit code").fill(totp());
+  await page.getByLabel("Authentication or recovery code").fill(totp());
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
   await page.waitForURL((url) => url.pathname !== "/login");
   if (new URL(page.url()).pathname === "/account") {

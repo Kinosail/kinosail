@@ -44,7 +44,7 @@ func TestApplicationLifecycleOutlivesShutdownDrain(t *testing.T) { //nolint:para
 	serve := func(server *http.Server, _ servertransport.TLSConfig) error { return server.Serve(listener) }
 	exit := make(chan int, 1)
 	go func() {
-		exit <- run(testSettings{"remote.mode": "off"}, []os.Signal{syscall.SIGUSR1}, build, func(next http.Handler) http.Handler { return next }, //nolint:contextcheck // The lifecycle under test is created by run itself.
+		exit <- run(testSettings{"remote.mode": "off"}, []os.Signal{syscall.SIGUSR1}, build, func(next http.Handler) http.Handler { return next },
 			func(Settings) (*remoteaccess.Manager, error) { return nil, nil },
 			func(Settings) (*trustedhttps.Manager, error) { return nil, nil }, serve)
 	}()

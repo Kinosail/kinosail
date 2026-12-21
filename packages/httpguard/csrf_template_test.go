@@ -13,7 +13,7 @@ func TestCSRFTemplateSourceAndExecution(t *testing.T) {
 	t.Parallel()
 	view := NewCSRFTemplate("forms", `<head></head><form></form><form method="get"></form><form method="post"></form><FORM METHOD='POST'></FORM>`, func(string) template.HTML { return "icon" })
 	request := httptest.NewRequestWithContext(t.Context(), http.MethodGet, "/", nil)
-	request.AddCookie(&http.Cookie{Name: "__Host-kinosail_session", Value: "session-secret"})
+	request.AddCookie(&http.Cookie{Name: "__Host-kinosail_session", Value: "session-secret", Secure: true, HttpOnly: true, SameSite: http.SameSiteStrictMode})
 	response := httptest.NewRecorder()
 	if err := ExecuteCSRFTemplate(view, response, request, nil); err != nil {
 		t.Fatal(err)

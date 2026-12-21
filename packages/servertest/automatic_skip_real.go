@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"net/http"
 	"net/http/httptest"
-	"net/url"
 	"os"
 	"os/exec"
 	"strconv"
@@ -20,7 +19,7 @@ func (fixture AutomaticSkipFixture) RealFFmpegAutomaticSkipCopiesPlayableVideo(t
 	if ffmpeg == "" || ffprobe == "" {
 		t.Skip("set KINOSAIL_REAL_FFMPEG and KINOSAIL_REAL_FFPROBE to run the media integration test")
 	}
-	media := realAutomaticSkipMedia(t, ffmpeg, "30", "10000", "20000")
+	media := realAutomaticSkipMedia(t, ffmpeg, "30", "10000", "20000", "240")
 	handler, token, id, _ := fixture.realAutomaticSkipServer(t, media, ffmpeg, ffprobe)
 	playback := APICall(t, handler, token, http.MethodGet, "/api/v1/items/"+id+"/playback", nil)
 	AssertAPIBody(t, playback, http.StatusOK, `"mode":"audio-transcode"`, `"duration":20`)
@@ -30,11 +29,7 @@ func (fixture AutomaticSkipFixture) RealFFmpegAutomaticSkipCopiesPlayableVideo(t
 	MustJSON(t, playback, &result)
 	httpServer := httptest.NewServer(handler)
 	defer httpServer.Close()
-	address, err := url.Parse(httpServer.URL)
-	if err != nil {
-		t.Fatal(err)
-	}
-	mediaURL := "http://host.containers.internal:" + address.Port() + result.Compatible
+	mediaURL := realMediaURL(httpServer, result.Compatible)
 	probe := exec.CommandContext(t.Context(), ffprobe, "-v", "error", "-headers", "Authorization: Bearer "+token+"\r\n", "-show_entries", "stream=codec_type,codec_name,profile:format=duration", "-of", "json", mediaURL) //nolint:gosec // Executable and URL are explicit opt-in test inputs.
 	output, err := probe.CombinedOutput()
 	if err != nil {
@@ -56,6 +51,13 @@ func (fixture AutomaticSkipFixture) RealFFmpegAutomaticSkipCopiesPlayableVideo(t
 	if response.StatusCode != http.StatusOK {
 		t.Fatalf("shortened HLS status = %d", response.StatusCode)
 	}
+}
+
+func realMediaURL(server *httptest.Server, path string) string {
+	if os.Getenv("KINOSAIL_REAL_MEDIA_ROOT") != "" {
+		return strings.Replace(server.URL, "127.0.0.1", "host.containers.internal", 1) + path
+	}
+	return server.URL + path
 }
 
 func assertRealAutomaticSkipProbe(t *testing.T, output []byte) {
@@ -86,7 +88,7 @@ func (fixture AutomaticSkipFixture) RealFFmpegAutomaticSkipPreservesTranscodedFr
 	if ffmpeg == "" || ffprobe == "" {
 		t.Skip("set KINOSAIL_REAL_FFMPEG and KINOSAIL_REAL_FFPROBE to run the media integration test")
 	}
-	media := realAutomaticSkipMedia(t, ffmpeg, "5", "0", "1000")
+	media := realAutomaticSkipMedia(t, ffmpeg, "5", "0", "1000", "240")
 	handler, token, id, _ := fixture.realAutomaticSkipServer(t, media, ffmpeg, ffprobe)
 	playback := APICall(t, handler, token, http.MethodGet, "/api/v1/items/"+id+"/playback", nil)
 	AssertAPIBody(t, playback, http.StatusOK, `"mode":"transcode"`, `"duration":4`)
@@ -96,11 +98,7 @@ func (fixture AutomaticSkipFixture) RealFFmpegAutomaticSkipPreservesTranscodedFr
 	MustJSON(t, playback, &result)
 	httpServer := httptest.NewServer(handler)
 	defer httpServer.Close()
-	address, err := url.Parse(httpServer.URL)
-	if err != nil {
-		t.Fatal(err)
-	}
-	mediaURL := "http://host.containers.internal:" + address.Port() + result.Compatible
+	mediaURL := realMediaURL(httpServer, result.Compatible)
 	decode := exec.CommandContext(t.Context(), ffmpeg, "-v", "error", "-headers", "Authorization: Bearer "+token+"\r\n", "-i", mediaURL, "-map", "0:v:0", "-f", "framemd5", "-") //nolint:gosec // Executable and URL are explicit opt-in test inputs.
 	output, err := decode.CombinedOutput()
 	if err != nil {

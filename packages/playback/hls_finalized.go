@@ -21,7 +21,7 @@ func FinalizedVariant(directory string) bool {
 	if marker != "" && readFinalizedVariantMarker(path) == marker {
 		return true
 	}
-	if !finalizedVariantFiles(directory, manifest) {
+	if !FinalizedVariantFiles(directory, manifest) {
 		return false
 	}
 	if marker != "" {
@@ -73,7 +73,7 @@ func writeFinalizedVariantMarker(path, marker string) {
 	}
 }
 
-func finalizedVariantFiles(directory string, manifest []byte) bool {
+func FinalizedVariantFiles(directory string, manifest []byte) bool {
 	initReady, segments := false, 0
 	for _, line := range strings.Split(string(manifest), "\n") {
 		line = strings.TrimSpace(line)

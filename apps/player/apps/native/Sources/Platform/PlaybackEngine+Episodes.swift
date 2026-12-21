@@ -10,12 +10,14 @@ extension PlaybackEngine {
 
     func finishIntoNextEpisode() async {
         guard !completed, let item = currentItem else { return }
+        let attempt = generation
         completed = true
         wantsPlayback = false; nativeIntent.playing.withLock { $0 = false }
         player?.pause(); isPlaying = false; buffering = false
         saveProgress(watched: true)
         episodeLog.info("operation=auto-next outcome=credits-skipped")
         onCompleted?(item, source?.nextItemID)
+        guard generation == attempt, completed else { return }
         await advanceEpisode(after: item)
     }
 
@@ -25,13 +27,18 @@ extension PlaybackEngine {
             episodeLog.info("operation=auto-next outcome=paused-for-viewer limit=\(Self.automaticEpisodeLimit)")
             return
         }
+        let attempt = generation
         automaticEpisodes += 1
         do {
-            try await play(client.item(id: nextID), client: client, store: store)
-            episodeLog.info("operation=auto-next outcome=started count=\(automaticEpisodes)")
+            let next = try await client.item(id: nextID)
+            try check(attempt)
+            guard completed else { throw CancellationError() }
+            try await play(next, client: client, store: store, after: attempt)
+            episodeLog.info("operation=auto-next outcome=started session=\(attempt.uuidString, privacy: .public) count=\(automaticEpisodes)")
         } catch is CancellationError {
+            episodeLog.debug("operation=auto-next outcome=cancelled session=\(attempt.uuidString, privacy: .public)")
         } catch {
-            episodeLog.warning("operation=auto-next outcome=failed class=\(String(describing: type(of: error)), privacy: .public)")
+            episodeLog.warning("operation=auto-next outcome=failed session=\(attempt.uuidString, privacy: .public) class=\(String(describing: type(of: error)), privacy: .public)")
         }
     }
 }

@@ -9,6 +9,7 @@ import (
 	"crypto/x509"
 	"encoding/hex"
 	"fmt"
+	"html"
 	"io"
 	"math/big"
 	"net"
@@ -122,7 +123,7 @@ func TestManagementTunnelBindsPeerRevokesLiveStreamAndPreservesPrivateBoundary(t
 			<-r.Context().Done()
 			return
 		}
-		_, _ = w.Write([]byte(ProfileID(r)))
+		_, _ = w.Write([]byte(html.EscapeString(ProfileID(r))))
 	}))
 	if err = m.Enable("home.example:51821"); err != nil {
 		t.Fatal(err)
@@ -149,7 +150,14 @@ func TestManagementTunnelBindsPeerRevokesLiveStreamAndPreservesPrivateBoundary(t
 		t.Fatal("status exposed keys")
 	}
 	client, network := tunnelClient(t, config, profile)
-	response, err := client.Get(config.Origin + "/settings")
+	get := func(path string) (*http.Response, error) {
+		request, err := http.NewRequestWithContext(t.Context(), http.MethodGet, config.Origin+path, nil)
+		if err != nil {
+			return nil, err
+		}
+		return client.Do(request)
+	}
+	response, err := get("/settings")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -172,7 +180,7 @@ func TestManagementTunnelBindsPeerRevokesLiveStreamAndPreservesPrivateBoundary(t
 			t.Fatalf("tunnel reached %s", address)
 		}
 	}
-	response, err = client.Get(config.Origin + "/stream")
+	response, err = get("/stream")
 	if err != nil {
 		t.Fatal(err)
 	}

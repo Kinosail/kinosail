@@ -44,6 +44,7 @@ android {
 }
 
 dependencies {
+    constraints { implementation("com.google.guava:guava:33.7.2-android") }
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
     implementation(project(":watchcore"))
     implementation("com.google.android.gms:play-services-wearable:20.0.1")

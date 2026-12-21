@@ -42,7 +42,7 @@ func (m *Manager) serveDNS(ctx context.Context, runtime *runtime, hostname strin
 
 func dnsReply(ctx context.Context, packet []byte, hostname string, lookup func(context.Context, string, string) ([]net.IP, error)) []byte {
 	var request dnsmessage.Message
-	if len(packet) > 1232 || request.Unpack(packet) != nil || request.Header.Response || request.Header.OpCode != 0 || len(request.Questions) != 1 || len(request.Answers) != 0 || len(request.Authorities) != 0 {
+	if len(packet) > 1232 || request.Unpack(packet) != nil || request.Response || request.OpCode != 0 || len(request.Questions) != 1 || len(request.Answers) != 0 || len(request.Authorities) != 0 {
 		return nil
 	}
 	q := request.Questions[0]

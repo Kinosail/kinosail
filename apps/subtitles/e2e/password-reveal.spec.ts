@@ -31,7 +31,7 @@ test("passwords can be shown and hidden without changing their value", async ({ 
 	expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 
 	await page.getByLabel("Name").fill("Owner");
-	await page.getByLabel("6-digit code").fill(totp());
+	await page.getByLabel("Authentication or recovery code").fill(totp());
 	await page.getByRole("button", { name: "Sign in", exact: true }).click();
 	await expect(page.getByRole("heading", { name: "Make the next sign-in easier" })).toBeVisible();
 	await expect(page.getByText("Add one directly on another device")).toBeVisible();
@@ -42,6 +42,8 @@ test("passwords can be shown and hidden without changing their value", async ({ 
 	await page.setViewportSize({ width: 1440, height: 900 });
 	await page.getByRole("link", { name: "Not now" }).click();
 	await expect(page).toHaveURL("/");
+	await page.goto("/account");
+	await expect(page.getByLabel("Authentication or recovery code")).toBeEditable();
 	await page.goto("/settings");
 	await page.getByRole("link", { name: "Access", exact: true }).click();
 	const token = page.getByLabel("Provider token", { exact: true });
@@ -54,7 +56,7 @@ test("the password reveal control stays aligned across responsive settings", asy
 	await page.goto("/login");
 	await page.getByLabel("Name").fill("Owner");
 	await page.getByLabel("Password", { exact: true }).fill("test-instance-password");
-	await page.getByLabel("6-digit code").fill(totp());
+	await page.getByLabel("Authentication or recovery code").fill(totp());
 	await page.getByRole("button", { name: "Sign in", exact: true }).click();
 	if (await page.getByRole("link", { name: "Not now" }).isVisible()) await page.getByRole("link", { name: "Not now" }).click();
 	await expect(page).toHaveURL("/");

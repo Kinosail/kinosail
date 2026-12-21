@@ -37,6 +37,7 @@ fi
 
 cleanup() {
   remove_browser_fixture_trust
+  exec 9>&-
   if ((${#mcp_jobs[@]})); then
     kill "${mcp_jobs[@]}" >/dev/null 2>&1 || true
     wait "${mcp_jobs[@]}" >/dev/null 2>&1 || true
@@ -220,7 +221,7 @@ fi
 mkfifo "$mcp_dir/input"
 exec 9<>"$mcp_dir/input"
 # shellcheck disable=SC2016 # Expansion belongs to the container shell.
-"$engine" exec --interactive "$container" sh -c 'exec 3<&0; for index in $(seq 1 12); do kinosail mcp-stdio <&3 & done; wait' <"$mcp_dir/input" >/dev/null 2>"$mcp_dir/relay.log" &
+"$engine" exec --interactive "$container" sh -c 'exec 3<&0; for index in $(seq 1 12); do kinosail mcp-stdio <&3 & done; wait' <"$mcp_dir/input" 9>&- >/dev/null 2>"$mcp_dir/relay.log" &
 mcp_jobs+=("$!")
 mcp_relays=0
 mcp_deadline=$((SECONDS + 60))
@@ -235,10 +236,10 @@ if [[ "$mcp_relays" != 12 ]]; then
   exit 1
 fi
 "$engine" exec "$container" sh -c "for status in \$(grep -l '^Name:[[:space:]]*socat$' /proc/[0-9]*/status); do grep -q '^Threads:[[:space:]]*1$' \"\$status\" || exit 1; done"
+exec 9>&-
 kill "${mcp_jobs[@]}" >/dev/null 2>&1 || true
 wait "${mcp_jobs[@]}" >/dev/null 2>&1 || true
 mcp_jobs=()
-exec 9>&-
 expect_status 401 --cookie "$media_dir/cookies" --header 'Authorization: Bearer invalid' "$url/api/v1/settings"
 expect_status 403 --cookie "$media_dir/cookies" --request POST --header 'Origin: https://attacker.example' "$url/api/v1/backups"
 expect_status 401 "$url/api/v1/settings?api_key=$session"

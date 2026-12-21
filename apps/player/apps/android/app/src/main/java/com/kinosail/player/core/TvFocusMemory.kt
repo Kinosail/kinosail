@@ -37,7 +37,9 @@ internal fun Modifier.restoresTvFocus(key: String): Modifier = composed {
         withFrameNanos { }
         if (TvFocusMemory.id == key && runCatching { requester.requestFocus() }.getOrDefault(false)) TvFocusMemory.id = null
     }
-    focusRequester(requester)
+    focusRequester(requester).onFocusChanged {
+        if (it.isFocused && TvFocusMemory.id == key) TvFocusMemory.id = null
+    }
 }
 
 internal fun Modifier.initialTvFocus(key: Any?): Modifier = composed {
