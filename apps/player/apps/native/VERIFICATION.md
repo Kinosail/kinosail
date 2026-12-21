@@ -17,6 +17,14 @@ xcodebuild -project Kinosail.xcodeproj -scheme Kinosail-tvOS -destination "platf
 
 Setup screenshots used the signed simulator builds without a saved session. The Plex help text wraps on iPhone. The URL prompt now uses one complete example. No physical device, production account or deployment was used.
 
+### Simulator follow-up at `956ba399a5dfb082e5d3fe7809d57a827282dc4d`
+
+A disposable SwiftUI host used the app's compiled `AppShell` with `scripts/tvos-navigation-fixture.py` and a generated 30-second H.264 clip. On iPhone, iPad and Apple TV, the home screen showed title cards on success, placeholders during a 15-second delay, setup guidance for an empty library and a retry action on HTTP 500. The fixtures used separate server identities and a temporary simulator app. These are isolated renders.
+
+Both iOS sizes previously showed two “Try again” controls. The connection check now says “Reconnect” and the content action still says “Try again”. The screenshots and OCR on iPhone and iPad confirmed both labels.
+
+The additional tvOS Swift Testing run passed 46 tests, including resume, saved progress, conflict recovery, transport failures and buffering. On iOS the command-line host had no window scene for the slider tests. Those tests passed in a temporary app with a real simulator window. The hosted run passed all 15 tests across six suites, including launch, empty states and phone grid layout.
+
 | Private local evidence | SHA-256 |
 | --- | --- |
 | red2 | `c50dc27cdfe57d654e65c14f9c53e18eddecf46491205ec9615e8d560a227360` |
@@ -25,6 +33,10 @@ Setup screenshots used the signed simulator builds without a saved session. The 
 | iPhone.png | `d3eedf3e577ddce04441815f5a9ab27ca08bda14f19135fb73f9d03ff8a4fee5` |
 | TV.png | `5574d0b1d66d271673eb4fe335059af6cd5ed6d27b6c607b9afd4955882f50eb` |
 | iPad.png | `ebc74d892aa5827bbe58fac3e0c09840a6c04ce009cc83f36f122bda8cb71f46` |
+| iPhone-retry.png | `0077e5eaff69a6c707107e69ffbf50003f556de083cc7741cd46db45ee56c25c` |
+| iPad-retry.png | `fc50ad1fb74a31c340c049b73c083ee795bf4acd12eff95d26eded747fea0a7f` |
+| AppleTV-extra.log | `041fc1bb35c907f0d50b136b18f6c6f90efd97251c01d169a1f2958cf0775243` |
+| hosted.log | `7dc84218dd456627d7713835f77f70a5a5fa560d66cad83857be071b2b037088` |
 
 ## Apple follow-up review and deep CI repairs — 2026-10-29
 
