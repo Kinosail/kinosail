@@ -16,7 +16,7 @@ func TestLocalSubtitleOCRRecognizesDistinctCropsOnceInParallel(t *testing.T) {
 for repeat in 1 2; do
 dd if=/dev/zero bs=2073600 count=1 2>/dev/null
 dd if=/dev/zero bs=1036800 count=1 2>/dev/null
-dd if=/dev/zero bs=1036800 count=1 2>/dev/null | tr '\000' '\377'
+dd if=/dev/zero bs=1036800 count=1 2>/dev/null | LC_ALL=C tr '\000' '\377'
 done`)
 	tesseract := subtitleProcessFixture(t, `size=$(wc -c)
 marker='`+evidence+`'/running.$$
