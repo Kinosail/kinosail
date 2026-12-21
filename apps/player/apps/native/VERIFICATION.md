@@ -1,5 +1,31 @@
 # Swift Apple verification
 
+## Playback and setup audit, December 20, 2026
+
+Revision `838f8eeca8458a39fd138aaaf4452a3c1c9de8b2` includes the setup change from `8aa3a895`. The test build used Xcode 27.3 on Apple silicon. The reusable simulators ran iOS 27 and tvOS 27.
+
+The remote and touch journeys cannot pause the next item response at the point where a viewer leaves playback. The isolated Swift Testing journey `PlaybackStartupJourneys.lateNextEpisodeRespectsViewerAction` holds the loopback server response until the viewer closes, replaces, replays, or continues the episode. Before the fix, the first three actions changed the playback session and issued a request for the next episode. After the fix, only the last action issued that request. The fixture denies playback after negotiation. This checks request timing and selection, not media decoding.
+
+Both simulator test bundles built. All 10 startup tests passed on each simulator. Xcode reported that CoreSimulator 1174.21.0 was older than its required 1215.3.0. The touch and remote UI suites could not run through Xcode. For the isolated run, a disposable Swift Testing executable linked the app's debug library, `PlaybackFailureEvidence.swift`, `PlaybackStartupFixture.swift` and `PlaybackStartupJourneys.swift`. It ran via `simctl spawn` with `Testing.__swiftPMEntryPoint()`.
+
+To repeat the suite with matching Xcode and simulator components, set the device IDs and run these commands from the native client directory.
+
+```sh
+xcodebuild -project Kinosail.xcodeproj -scheme Kinosail-iOS -destination "platform=iOS Simulator,id=$PHONE" -parallel-testing-enabled NO -only-testing:Kinosail-iOSTests/PlaybackStartupJourneys test
+xcodebuild -project Kinosail.xcodeproj -scheme Kinosail-tvOS -destination "platform=tvOS Simulator,id=$TV" -parallel-testing-enabled NO -only-testing:Kinosail-tvOSTests/PlaybackStartupJourneys test
+```
+
+Setup screenshots used the signed simulator builds without a saved session. The Plex help text wraps on iPhone. The URL prompt now uses one complete example. No physical device, production account or deployment was used.
+
+| Private local evidence | SHA-256 |
+| --- | --- |
+| red2 | `c50dc27cdfe57d654e65c14f9c53e18eddecf46491205ec9615e8d560a227360` |
+| native-green | `4b6fa3973ba1764ed4722a0c34e6dd333be30b98d82c40c2fdc55116909ebb73` |
+| tv-suite | `27b2f2b7d9f939645f0d7c1a9d10984a53bbe4c09a3f960e28e8f3bb0ef0e18e` |
+| iPhone.png | `d3eedf3e577ddce04441815f5a9ab27ca08bda14f19135fb73f9d03ff8a4fee5` |
+| TV.png | `5574d0b1d66d271673eb4fe335059af6cd5ed6d27b6c607b9afd4955882f50eb` |
+| iPad.png | `ebc74d892aa5827bbe58fac3e0c09840a6c04ce009cc83f36f122bda8cb71f46` |
+
 ## Apple follow-up review and deep CI repairs — 2026-10-29
 
 A follow-up review of iPhone, iPad, Apple TV and Apple Watch screens against `DESIGN.md` found these defects. The weekly deep run also had two Apple failures. Each fix has a check that failed first.
