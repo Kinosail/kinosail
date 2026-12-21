@@ -122,9 +122,10 @@ final class PlaybackStartupFixture: @unchecked Sendable {
     func item(_ id: String) throws -> MediaItem {
         try MediaItem(.object(["id": .string(id), "kind": .string("video"), "title": .string("Fixture")]), server: server)
     }
-    private func send(_ data: Data, type: String, head: Bool = false, connection: NWConnection) {
+    private func send(_ data: Data, type: String, head: Bool = false, itemRead: Bool = false, connection: NWConnection) {
         var response = Data("HTTP/1.1 200 OK\r\nContent-Type: \(type)\r\nContent-Length: \(data.count)\r\nConnection: close\r\n\r\n".utf8)
         if !head { response.append(data) }
+        if itemRead { return deliverMedia(response, connection: connection) }
         connection.send(content: response, completion: .contentProcessed { _ in connection.cancel() })
     }
     private func recordProgressSafety(_ operation: PlaybackFailureHTTPReceipt.Operation, status: Int, header: String) {
@@ -221,7 +222,7 @@ final class PlaybackStartupFixture: @unchecked Sendable {
                 let current = progress[segments[3]] ?? WatchProgress()
                 let body = JSONValue.object(["item": .object(["id": .string(segments[3]), "kind": .string("video"), "title": .string("Fixture"), "progress": current.json]),
                                              "listed": .bool(false), "profileId": .string("fixture")])
-                self.send(try! JSONEncoder().encode(body), type: "application/json", connection: connection)
+                self.send(try! JSONEncoder().encode(body), type: "application/json", itemRead: true, connection: connection)
                 return
             }
             if path.hasSuffix("/progress/sync"), self.serverProgress != nil {
