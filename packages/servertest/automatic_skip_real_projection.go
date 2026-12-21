@@ -45,17 +45,15 @@ func assertCopiedHLSFinalCount(t *testing.T, cached, projected string, expected 
 	t.Helper()
 	ctx, cancel := context.WithTimeout(t.Context(), 45*time.Second)
 	defer cancel()
+	var actual []byte
 	if !playback.WaitHLSChange(ctx, nil, nil, func() error {
-		if playback.FinalizedVariant(filepath.Dir(cached)) {
+		if manifest, ok := completeRealHLSVariant(cached); ok {
+			actual = manifest
 			return nil
 		}
 		return os.ErrNotExist
 	}) {
 		t.Fatal("copied-video variant did not finalize")
-	}
-	actual, err := os.ReadFile(cached)
-	if err != nil {
-		t.Fatal(err)
 	}
 	count := strings.Count(projected, "#EXTINF:")
 	if actualCount := strings.Count(string(actual), "#EXTINF:"); count != actualCount {

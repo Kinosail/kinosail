@@ -15,7 +15,17 @@ func (fixture AutomaticSkipFixture) RealFFmpegAutomaticSkipServesFutureSegments(
 	if ffmpeg == "" || ffprobe == "" {
 		t.Skip("set KINOSAIL_REAL_FFMPEG and KINOSAIL_REAL_FFPROBE to run the media integration test")
 	}
-	media := realAutomaticSkipMedia(t, ffmpeg, "30", "10000", "20000")
+	t.Run("two-second-keyframes", func(t *testing.T) {
+		fixture.checkFutureSegments(t, ffmpeg, ffprobe, "48", fixture.CopiedHLSSegments)
+	})
+	t.Run("ten-second-keyframes", func(t *testing.T) {
+		fixture.checkFutureSegments(t, ffmpeg, ffprobe, "240", 2)
+	})
+}
+
+func (fixture AutomaticSkipFixture) checkFutureSegments(t *testing.T, ffmpeg, ffprobe, keyInterval string, segments int) {
+	t.Helper()
+	media := realAutomaticSkipMedia(t, ffmpeg, "30", "10000", "20000", keyInterval)
 	handler, token, id, cache := fixture.realAutomaticSkipServer(t, media, ffmpeg, ffprobe)
 	var playback struct {
 		Compatible string `json:"compatible"`
@@ -32,7 +42,7 @@ func (fixture AutomaticSkipFixture) RealFFmpegAutomaticSkipServesFutureSegments(
 			assertCopiedHLSSegment(t, handler, token, copiedHLSReference(t, variantURL, line, false))
 		}
 	}
-	assertCopiedHLSFinalCount(t, cached, variant.Body.String(), fixture.CopiedHLSSegments)
+	assertCopiedHLSFinalCount(t, cached, variant.Body.String(), segments)
 }
 
 func assertCopiedHLSSegment(t *testing.T, handler http.Handler, token, path string) {

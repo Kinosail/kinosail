@@ -35,7 +35,7 @@ func (fixture AutomaticSkipFixture) realAutomaticSkipServer(t *testing.T, media,
 	return handler, owner.Token, catalog.Items[0].ID, cache
 }
 
-func realAutomaticSkipMedia(t *testing.T, ffmpeg, duration, start, end string) string {
+func realAutomaticSkipMedia(t *testing.T, ffmpeg, duration, start, end, keyInterval string) string {
 	t.Helper()
 	media := realMediaTempDir(t)
 	metadata := filepath.Join(media, "chapters.ffmeta")
@@ -43,7 +43,7 @@ func realAutomaticSkipMedia(t *testing.T, ffmpeg, duration, start, end string) s
 		t.Fatal(err)
 	}
 	path := filepath.Join(media, "Episode.S01E01.mp4")
-	command := exec.CommandContext(t.Context(), ffmpeg, "-hide_banner", "-loglevel", "error", "-y", "-f", "lavfi", "-i", "testsrc2=size=320x180:rate=24:duration="+duration, "-f", "lavfi", "-i", "sine=frequency=1000:sample_rate=48000:duration="+duration, "-f", "ffmetadata", "-i", metadata, "-map", "0:v:0", "-map", "1:a:0", "-map_metadata", "2", "-c:v", "libx264", "-preset", "ultrafast", "-profile:v", "baseline", "-level:v", "3.0", "-pix_fmt", "yuv420p", "-g", "240", "-keyint_min", "240", "-sc_threshold", "0", "-c:a", "aac", "-shortest", path) //nolint:gosec // Executable and paths are explicit opt-in test inputs.
+	command := exec.CommandContext(t.Context(), ffmpeg, "-hide_banner", "-loglevel", "error", "-y", "-f", "lavfi", "-i", "testsrc2=size=320x180:rate=24:duration="+duration, "-f", "lavfi", "-i", "sine=frequency=1000:sample_rate=48000:duration="+duration, "-f", "ffmetadata", "-i", metadata, "-map", "0:v:0", "-map", "1:a:0", "-map_metadata", "2", "-c:v", "libx264", "-preset", "ultrafast", "-profile:v", "baseline", "-level:v", "3.0", "-pix_fmt", "yuv420p", "-g", keyInterval, "-keyint_min", keyInterval, "-sc_threshold", "0", "-c:a", "aac", "-shortest", path) //nolint:gosec // Executable and paths are explicit opt-in test inputs.
 	if output, err := command.CombinedOutput(); err != nil {
 		t.Fatalf("generate fixture: %v: %s", err, output)
 	}
