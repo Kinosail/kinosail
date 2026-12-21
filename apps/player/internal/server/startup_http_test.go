@@ -145,10 +145,15 @@ func settlePreparationFacts(t *testing.T, handler http.Handler, ids []string, ca
 	for _, id := range ids {
 		assertAPIBody(t, apiCall(t, handler, "", http.MethodGet, "/api/v1/items/"+id+"/playback", nil), http.StatusOK, `"duration":8`)
 	}
+	awaitProbeCache(t, cache, len(ids))
+}
+
+func awaitProbeCache(t *testing.T, cache string, count int) {
+	t.Helper()
 	ctx, cancel := context.WithTimeout(t.Context(), 5*time.Second)
 	defer cancel()
-	if !playback.WaitHLSChange(ctx, nil, nil, func() error { return preparationFactsPublished(cache, len(ids)) }) {
-		t.Fatal("owned source facts were not published before preparation fixture returned")
+	if !playback.WaitHLSChange(ctx, nil, nil, func() error { return preparationFactsPublished(cache, count) }) {
+		t.Fatal("source facts were not published to the probe cache")
 	}
 }
 
