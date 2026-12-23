@@ -6,7 +6,7 @@
     "eslint": "10.17.0",
     "eslint-plugin-import": "2.32.0",
     "globals": "17.15.0",
-    "jscpd": "5.4.3",
-    "typescript": "7.0.2"
+    "jscpd": "5.4.4",
+    "typescript": "7.1.2"
   }
 }
