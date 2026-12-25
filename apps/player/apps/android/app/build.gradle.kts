@@ -44,13 +44,13 @@ android {
 }
 
 dependencies {
-    constraints { implementation("com.google.guava:guava:33.7.2-android") }
+    constraints { implementation("com.google.guava:guava:33.8.0-android") }
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
     implementation(project(":watchcore"))
     implementation("com.google.android.gms:play-services-wearable:20.0.1")
     implementation(platform("androidx.compose:compose-bom:2026.12.00"))
     implementation("androidx.activity:activity-compose:1.13.0")
-    implementation("androidx.fragment:fragment:1.9.1")
+    implementation("androidx.fragment:fragment:1.9.2")
     implementation("androidx.compose.material3:material3")
     implementation("androidx.tv:tv-material:1.1.0")
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.11.0")
@@ -62,7 +62,7 @@ dependencies {
     implementation("androidx.media3:media3-session:1.11.1")
     implementation("androidx.media3:media3-datasource-okhttp:1.11.1")
     implementation("androidx.exifinterface:exifinterface:1.4.2")
-    implementation("androidx.mediarouter:mediarouter:1.9.0")
+    implementation("androidx.mediarouter:mediarouter:1.9.1")
     implementation("com.google.android.gms:play-services-cast-framework:23.0.0")
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.robolectric:robolectric:4.18.1")
