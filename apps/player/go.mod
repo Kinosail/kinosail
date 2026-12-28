@@ -4,8 +4,8 @@ go 1.27.5
 
 require (
 	github.com/MikeO7/kinosail/packages v0.0.0
-	github.com/coder/websocket v1.8.16
-	github.com/crewjam/saml v0.6.3
+	github.com/coder/websocket v1.8.17
+	github.com/crewjam/saml v0.6.5
 	github.com/go-webauthn/webauthn v0.18.2
 	github.com/modelcontextprotocol/go-sdk v1.9.1
 	github.com/nicksnyder/go-i18n/v2 v2.7.0
@@ -16,6 +16,7 @@ require (
 replace github.com/MikeO7/kinosail/packages => ../../packages
 
 require (
+	code.dny.dev/ssrf v0.3.0 // indirect
 	filippo.io/edwards25519 v1.2.0 // indirect
 	github.com/asaskevich/govalidator v0.0.0-20230301143203-a9d515a09cc2 // indirect
 	github.com/beevik/etree v1.8.1 // indirect
